@@ -121,8 +121,8 @@ impl JsonLdContextProcessor {
         // 1)
         let mut result = active_context.clone();
         // 2)
-        if let JsonNode::Object(local_context) = &local_context {
-            if let Some(propagate_node) = local_context.get("@propagate") {
+        if let JsonNode::Object(local_context) = &local_context
+            && let Some(propagate_node) = local_context.get("@propagate") {
                 if let JsonNode::Boolean(new) = propagate_node {
                     propagate = *new;
                 } else {
@@ -132,7 +132,6 @@ impl JsonLdContextProcessor {
                     ))
                 }
             }
-        }
         // 3)
         if !propagate && result.previous_context.is_none() {
             result.previous_context = Some(Arc::new(active_context.clone()));
@@ -321,8 +320,8 @@ impl JsonLdContextProcessor {
                 }
             }
             // 5.7)
-            if let Some(value) = context.remove("@base") {
-                if remote_contexts.is_empty() {
+            if let Some(value) = context.remove("@base")
+                && remote_contexts.is_empty() {
                     match value {
                         // 5.7.2)
                         JsonNode::Null => {
@@ -344,7 +343,6 @@ impl JsonLdContextProcessor {
                         )),
                     }
                 }
-            }
             // 5.8)
             if let Some(value) = context.remove("@vocab") {
                 match value {
@@ -674,14 +672,13 @@ impl JsonLdContextProcessor {
                     JsonLdErrorCode::InvalidTypeMapping,
                 ));
             }
-            if !self.lenient && !is_keyword {
-                if let Err(e) = Iri::parse(r#type.as_ref()) {
+            if !self.lenient && !is_keyword
+                && let Err(e) = Iri::parse(r#type.as_ref()) {
                     errors.push(JsonLdSyntaxError::msg_and_code(
                         format!("Invalid @type iri '{type}': {e}"),
                         JsonLdErrorCode::InvalidTypeMapping,
                     ));
                 }
-            }
             // 12.5)
             definition.type_mapping = Some(r#type);
         }
@@ -976,8 +973,8 @@ impl JsonLdContextProcessor {
                 return;
             };
             // 19.2)
-            if self.processing_mode == JsonLdProcessingMode::JsonLd1_0 {
-                if let Some(bad) = ["@graph", "@id", "@type"]
+            if self.processing_mode == JsonLdProcessingMode::JsonLd1_0
+                && let Some(bad) = ["@graph", "@id", "@type"]
                     .into_iter()
                     .find(|k| container_mapping.contains(k))
                 {
@@ -986,7 +983,6 @@ impl JsonLdContextProcessor {
                         JsonLdErrorCode::InvalidContainerMapping,
                     ));
                 }
-            }
             // 19.3)
             definition.container_mapping = container_mapping;
             // 19.4)
@@ -1231,9 +1227,9 @@ impl JsonLdContextProcessor {
             ));
         }
         // 27)
-        if !override_protected {
-            if let Some(previous_definition) = previous_definition {
-                if previous_definition.protected {
+        if !override_protected
+            && let Some(previous_definition) = previous_definition
+                && previous_definition.protected {
                     // 27.1)
                     if definition.iri_mapping != previous_definition.iri_mapping
                         || definition.prefix_flag != previous_definition.prefix_flag
@@ -1255,8 +1251,6 @@ impl JsonLdContextProcessor {
                     // 27.2)
                     definition = previous_definition;
                 }
-            }
-        }
         // 28)
         active_context
             .term_definitions
@@ -1282,8 +1276,8 @@ impl JsonLdContextProcessor {
             return is_keyword(&value).then_some(value);
         }
         // 3)
-        if let Some(local_context) = local_context {
-            if local_context.contains_key(value.as_ref())
+        if let Some(local_context) = local_context
+            && local_context.contains_key(value.as_ref())
                 && defined.get(value.as_ref()) != Some(&true)
             {
                 self.create_term_definition(
@@ -1298,7 +1292,6 @@ impl JsonLdContextProcessor {
                     errors,
                 )
             }
-        }
         // 4) and 5)
         if let Some(iri_mapping) = active_context
             .term_definitions
@@ -1315,8 +1308,8 @@ impl JsonLdContextProcessor {
                 return Some(value);
             }
             // 6.3)
-            if let Some(local_context) = local_context {
-                if local_context.contains_key(prefix) && defined.get(prefix) != Some(&true) {
+            if let Some(local_context) = local_context
+                && local_context.contains_key(prefix) && defined.get(prefix) != Some(&true) {
                     self.create_term_definition(
                         active_context,
                         local_context,
@@ -1329,41 +1322,35 @@ impl JsonLdContextProcessor {
                         errors,
                     )
                 }
-            }
             // 6.4)
-            if let Some(term_definition) = active_context.term_definitions.get(prefix) {
-                if let Some(Some(iri_mapping)) = &term_definition.iri_mapping {
-                    if term_definition.prefix_flag {
+            if let Some(term_definition) = active_context.term_definitions.get(prefix)
+                && let Some(Some(iri_mapping)) = &term_definition.iri_mapping
+                    && term_definition.prefix_flag {
                         return Some(OxString::concat([iri_mapping, suffix]));
                     }
-                }
-            }
             // 6.5)
             if Iri::parse(value.as_ref()).is_ok() {
                 return Some(value);
             }
         }
         // 7)
-        if vocab {
-            if let Some(vocabulary_mapping) = &active_context.vocabulary_mapping {
+        if vocab
+            && let Some(vocabulary_mapping) = &active_context.vocabulary_mapping {
                 return Some(OxString::concat([
                     vocabulary_mapping.as_str(),
                     value.as_str(),
                 ]));
             }
-        }
         // 8)
-        if document_relative {
-            if let Some(base_iri) = &active_context.base_iri {
-                if let Ok(result) = self.resolve_iri(
+        if document_relative
+            && let Some(base_iri) = &active_context.base_iri
+                && let Ok(result) = self.resolve_iri(
                     value.clone(),
                     Some(base_iri),
                     JsonLdErrorCode::InvalidBaseIri,
                 ) {
                     return Some(result.into_inner());
                 }
-            }
-        }
 
         Some(value)
     }

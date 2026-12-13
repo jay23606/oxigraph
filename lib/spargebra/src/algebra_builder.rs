@@ -2124,16 +2124,14 @@ fn find_unbound_variable<'a>(
 
 fn new_join(l: QueryExpression, r: QueryExpression) -> QueryExpression {
     // Avoid to output empty BGPs
-    if let QueryExpression::Bgp { patterns: pl } = &l {
-        if pl.is_empty() {
+    if let QueryExpression::Bgp { patterns: pl } = &l
+        && pl.is_empty() {
             return r;
         }
-    }
-    if let QueryExpression::Bgp { patterns: pr } = &r {
-        if pr.is_empty() {
+    if let QueryExpression::Bgp { patterns: pr } = &r
+        && pr.is_empty() {
             return l;
         }
-    }
 
     match (l, r) {
         (QueryExpression::Bgp { patterns: mut pl }, QueryExpression::Bgp { patterns: pr }) => {

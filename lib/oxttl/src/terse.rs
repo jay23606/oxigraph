@@ -1093,8 +1093,8 @@ impl RuleRecognizer for TriGRecognizer {
             }
         }
         // The token that exposed the error may also end the statement.
-        if let Some(boundary) = boundary {
-            if matches!(self.stack.last(), Some(TriGState::RecoverStatement)) {
+        if let Some(boundary) = boundary
+            && matches!(self.stack.last(), Some(TriGState::RecoverStatement)) {
                 self.stack.pop();
                 if self.stack.is_empty() {
                     self.stack.push(TriGState::TriGDoc);
@@ -1107,7 +1107,6 @@ impl RuleRecognizer for TriGRecognizer {
                     );
                 }
             }
-        }
     }
 
     fn recognize_end(

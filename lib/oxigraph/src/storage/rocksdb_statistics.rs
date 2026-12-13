@@ -167,11 +167,10 @@ impl RocksDbStatistics {
             Statistic::Quads(subject, predicate, object, graph) => {
                 // A missing dictionary IRI rules out matches even if the summary is stale.
                 for term in [subject, object].into_iter().flatten() {
-                    if let Term::NamedNode(iri) = term {
-                        if matches!(reader.contains_str(&StrHash::new(iri.as_str())), Ok(false)) {
+                    if let Term::NamedNode(iri) = term
+                        && matches!(reader.contains_str(&StrHash::new(iri.as_str())), Ok(false)) {
                             return Precision::Exact(0);
                         }
-                    }
                 }
                 self.graph(graph.as_ref()).and_then(|g| {
                     g.quad_count(subject.as_ref(), predicate.as_ref(), object.as_ref())

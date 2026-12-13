@@ -1244,14 +1244,13 @@ impl<S: Statistics + ?Sized> JoinReorderer<'_, S> {
         if !cfg!(feature = "sep-0006") {
             return None;
         }
-        if let Some(original) = original {
-            if is_for_loop_join_candidate(original) {
+        if let Some(original) = original
+            && is_for_loop_join_candidate(original) {
                 let bound = self.reorder_joins(original.clone(), left_types, false);
                 if is_fit_for_for_loop_join(&bound, input_types, left_types) {
                     return Some(Cow::Owned(bound));
                 }
             }
-        }
         is_fit_for_for_loop_join(planned, input_types, left_types).then_some(Cow::Borrowed(planned))
     }
 
@@ -1633,16 +1632,14 @@ fn estimate_plan<const HEURISTIC_ROWS_ONLY: bool>(
                 is_named_node_pattern_bound(predicate, input_types),
                 is_term_pattern_bound(object, input_types),
             );
-            if let NamedNodePattern::NamedNode(predicate) = predicate {
-                if *predicate == rdf::TYPE {
+            if let NamedNodePattern::NamedNode(predicate) = predicate
+                && *predicate == rdf::TYPE {
                     size = size.saturating_add(1);
                 }
-            }
-            if let Some(graph_name) = graph_name {
-                if !is_named_node_pattern_bound(graph_name, input_types) {
+            if let Some(graph_name) = graph_name
+                && !is_named_node_pattern_bound(graph_name, input_types) {
                     size = size.saturating_mul(100);
                 }
-            }
             Estimate::scan(size)
         }
         QueryExpression::Path {

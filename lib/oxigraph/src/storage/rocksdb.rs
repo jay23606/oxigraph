@@ -1125,8 +1125,8 @@ impl Iterator for RocksDbMergedDecodingTripleIterator<'_> {
     fn next(&mut self) -> Option<Self::Item> {
         loop {
             for (head, iter) in self.heads.iter_mut().zip(&mut self.iters) {
-                if head.is_none() {
-                    if let Some(quad) = iter.next() {
+                if head.is_none()
+                    && let Some(quad) = iter.next() {
                         let quad = match quad {
                             Ok(quad) => quad,
                             Err(error) => return Some(Err(error)),
@@ -1135,7 +1135,6 @@ impl Iterator for RocksDbMergedDecodingTripleIterator<'_> {
                         (self.key)(&mut buffer, &quad);
                         *head = Some(QuadHead { key: buffer, quad });
                     }
-                }
             }
             let index = self
                 .heads
@@ -1976,11 +1975,8 @@ impl<'a> FileBulkLoader<'a> {
     }
 
     fn fail_if_cancelled(&self) -> Result<(), StorageError> {
-        if self.cancellation_token.is_cancelled() {
-            Err(StorageError::Other("Cancelled".into()))
-        } else {
-            Ok(())
-        }
+        (!self.cancellation_token.is_cancelled())
+            .ok_or_else(|| StorageError::Other("Cancelled".into()))
     }
 }
 
